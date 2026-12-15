@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bao Bao Animation Studio</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101321;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:20px;text-align:center;
+ background:#20253b;
+}
+header h1{margin:0;color:#ffd36b;font-size:23px}
+header p{color:#c3c9dc;font-size:13px}
+.container{padding:16px;max-width:600px;margin:auto}
+.stage{
+ height:300px;border-radius:22px;
+ background:linear-gradient(160deg,#a9e6fa,#e8f7ff 60%,#b4e6bd);
+ display:flex;align-items:center;justify-content:center;
+ position:relative;overflow:hidden;
+}
+.sun{
+ position:absolute;right:25px;top:20px;
+ font-size:38px;
+}
+.character{
+ font-size:120px;
+ position:relative;
+ animation:bounce 2s infinite ease-in-out;
+ cursor:pointer;
+}
+.character.wave{animation:wave .6s infinite alternate}
+@keyframes bounce{
+ 0%,100%{transform:translateY(8px)}
+ 50%{transform:translateY(-15px)}
+}
+@keyframes wave{
+ from{transform:rotate(-12deg) translateY(-5px)}
+ to{transform:rotate(12deg) translateY(-5px)}
+}
+.ground{
+ position:absolute;bottom:0;width:100%;height:48px;
+ background:#7dc68a;border-radius:50% 50% 0 0;
+}
+.speech{
+ background:#fff;color:#25283a;
+ border-radius:16px;padding:15px;
+ margin-top:16px;line-height:1.5;
+ min-height:55px;text-align:center;
+}
+.panel{
+ background:#20253b;padding:17px;
+ border-radius:18px;margin-top:16px;
+}
+h3{margin:0 0 13px;color:#ffd36b}
+textarea,select,input{
+ width:100%;padding:13px;border-radius:10px;
+ border:1px solid #4a526d;background:#11182a;
+ color:white;font-size:15px;margin:7px 0 12px;
+}
+button{
+ border:0;border-radius:10px;padding:13px;
+ font-size:14px;font-weight:bold;cursor:pointer;
+}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.primary{background:#ffca61;color:#24202a}
+.secondary{background:#394565;color:white}
+.stop{background:#d95c65;color:white}
+button:active{transform:scale(.97)}
+label{font-size:13px;color:#d6d9e5}
+footer{text-align:center;padding:25px;color:#929bb4;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🐼 BAO BAO STUDIO</h1>
+<p>Animation & Content Creator</p>
+</header>
+
+<div class="container">
+
+<div class="stage">
+<div class="sun">☀️</div>
+<div class="ground"></div>
+<div class="character" id="bao">🐼</div>
+</div>
+
+<div class="speech" id="speech">
+Halo teman-teman! Aku Bao Bao. Yuk belajar bersama!
+</div>
+
+<div class="panel">
+<h3>🎬 Kontrol Animasi</h3>
+<div class="buttons">
+<button class="primary" onclick="wave()">👋 Melambaikan Tangan</button>
+<button class="secondary" onclick="jump()">⬆️ Melompat</button>
+<button class="secondary" onclick="normal()">😊 Gerakan Normal</button>
+<button class="secondary" onclick="changeFace()">😮 Ekspresi Lucu</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>🎤 Dialog Bao Bao</h3>
+<label>Tulis dialog yang ingin diucapkan:</label>
+<textarea id="dialog" rows="4">Halo teman-teman! Aku Bao Bao. Hari ini kita akan belajar tentang buah stroberi. Stroberi mengandung vitamin C yang baik untuk tubuh kita!</textarea>
+
+<label>Kecepatan suara</label>
+<select id="speed">
+<option value="0.8">Pelan</option>
+<option value="1" selected>Normal</option>
+<option value="1.2">Cepat</option>
+</select>
+
+<div class="buttons">
+<button class="primary" onclick="speak()">🔊 Bao Bao Bicara</button>
+<button class="stop" onclick="stopSpeak()">⏹ Berhenti</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>🎭 Pilih Ekspresi</h3>
+<select id="face" onchange="setFace()">
+<option value="🐼">😊 Senang</option>
+<option value="🐼">😮 Terkejut</option>
+<option value="🐼">🐼 Biasa</option>
+<option value="🐼">🥺 Sedih</option>
+</select>
+<button class="secondary" style="width:100%" onclick="saveDialog()">💾 Simpan Dialog</button>
+</div>
+
+<footer>
+BAO BAO ANIMATION STUDIO<br>
+Versi 1.0 • Dibuat dengan semangat belajar 🐼
+</footer>
+</div>
+
+<script>
+const bao=document.getElementById("bao");
+const speechBox=document.getElementById("speech");
+
+function wave(){
+ bao.className="character wave";
+ speechBox.innerText="Hai teman-teman! 👋";
+}
+function jump(){
+ bao.className="character";
+ bao.animate([
+ {transform:"translateY(0)"},
+ {transform:"translateY(-90px)"},
+ {transform:"translateY(0)"}
+ ],{duration:700});
+}
+function normal(){
+ bao.className="character";
+ speechBox.innerText="Halo! Aku Bao Bao. Senang bertemu kalian!";
+}
+function changeFace(){
+ speechBox.innerText="Wah! Aku terkejut sekali! 😮";
+ bao.animate([
+ {transform:"scale(1)"},
+ {transform:"scale(1.2)"},
+ {transform:"scale(1)"}
+ ],{duration:500});
+}
+function setFace(){
+ const face=document.getElementById("face");
+ const messages={
+ "🐼":"Halo teman-teman!",
+ };
+ speechBox.innerText="Ekspresi Bao Bao siap!";
+}
+function speak(){
+ const text=document.getElementById("dialog").value;
+ if(!text.trim())return;
+ if(!("speechSynthesis" in window)){
+ alert("Browser ini belum mendukung suara.");
+ return;
+ }
+ speechSynthesis.cancel();
+ const msg=new SpeechSynthesisUtterance(text);
+ msg.lang="id-ID";
+ msg.rate=parseFloat(document.getElementById("speed").value);
+ msg.pitch=1.15;
+ msg.onstart=()=>{wave()};
+ msg.onend=()=>{normal()};
+ speechSynthesis.speak(msg);
+}
+function stopSpeak(){
+ speechSynthesis.cancel();
+ normal();
+}
+function saveDialog(){
+ localStorage.setItem("baoDialog",document.getElementById("dialog").value);
+ alert("Dialog berhasil disimpan di perangkat ini!");
+}
+const saved=localStorage.getItem("baoDialog");
+if(saved)document.getElementById("dialog").value=saved;
+</script>
+</body>
+</html>
