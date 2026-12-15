@@ -3,203 +3,368 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bao Bao Animation Studio</title>
+<title>Bao Bao Animation Studio V2.0</title>
+
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#101321;color:white;
- font-family:Arial,sans-serif;
+  margin:0;
+  background:#101522;
+  color:#fff;
+  font-family:Arial,sans-serif;
 }
 header{
- padding:20px;text-align:center;
- background:#20253b;
+  padding:17px;
+  background:#1b2435;
+  border-bottom:1px solid #354158;
 }
-header h1{margin:0;color:#ffd36b;font-size:23px}
-header p{color:#c3c9dc;font-size:13px}
-.container{padding:16px;max-width:600px;margin:auto}
+header h2{margin:0;font-size:20px}
+header p{margin:6px 0 0;color:#aebbd0;font-size:12px}
+.container{max-width:1000px;margin:auto;padding:14px}
 .stage{
- height:300px;border-radius:22px;
- background:linear-gradient(160deg,#a9e6fa,#e8f7ff 60%,#b4e6bd);
- display:flex;align-items:center;justify-content:center;
- position:relative;overflow:hidden;
+  height:360px;
+  position:relative;
+  overflow:hidden;
+  border-radius:18px;
+  background:linear-gradient(#91d9ed,#d9f3ed 70%,#8bcf9a);
 }
-.sun{
- position:absolute;right:25px;top:20px;
- font-size:38px;
-}
-.character{
- font-size:120px;
- position:relative;
- animation:bounce 2s infinite ease-in-out;
- cursor:pointer;
-}
-.character.wave{animation:wave .6s infinite alternate}
-@keyframes bounce{
- 0%,100%{transform:translateY(8px)}
- 50%{transform:translateY(-15px)}
-}
-@keyframes wave{
- from{transform:rotate(-12deg) translateY(-5px)}
- to{transform:rotate(12deg) translateY(-5px)}
-}
-.ground{
- position:absolute;bottom:0;width:100%;height:48px;
- background:#7dc68a;border-radius:50% 50% 0 0;
-}
-.speech{
- background:#fff;color:#25283a;
- border-radius:16px;padding:15px;
- margin-top:16px;line-height:1.5;
- min-height:55px;text-align:center;
+#scene{width:100%;height:100%;display:block}
+.stage-label{
+  position:absolute;
+  top:12px;left:12px;
+  background:#172238cc;
+  padding:8px 12px;
+  border-radius:20px;
+  font-size:12px;
 }
 .panel{
- background:#20253b;padding:17px;
- border-radius:18px;margin-top:16px;
+  background:#1b2435;
+  padding:16px;
+  border-radius:16px;
+  margin-top:14px;
 }
-h3{margin:0 0 13px;color:#ffd36b}
-textarea,select,input{
- width:100%;padding:13px;border-radius:10px;
- border:1px solid #4a526d;background:#11182a;
- color:white;font-size:15px;margin:7px 0 12px;
+h3{font-size:15px;margin:0 0 12px}
+textarea,input{
+  width:100%;
+  background:#101827;
+  border:1px solid #45536b;
+  border-radius:9px;
+  padding:12px;
+  color:white;
+  font-size:14px;
+  margin-bottom:10px;
+}
+textarea{min-height:85px;resize:vertical}
+.buttons{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:9px;
 }
 button{
- border:0;border-radius:10px;padding:13px;
- font-size:14px;font-weight:bold;cursor:pointer;
+  border:0;
+  border-radius:10px;
+  padding:12px 8px;
+  font-weight:bold;
+  font-size:13px;
+  background:#35445e;
+  color:white;
+  cursor:pointer;
 }
-.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.primary{background:#ffca61;color:#24202a}
-.secondary{background:#394565;color:white}
-.stop{background:#d95c65;color:white}
-button:active{transform:scale(.97)}
-label{font-size:13px;color:#d6d9e5}
-footer{text-align:center;padding:25px;color:#929bb4;font-size:12px}
+button.primary{background:#7058e8}
+button.green{background:#168c69}
+button.orange{background:#b76a28}
+button:active{opacity:.8}
+.status{
+  color:#9eebc9;
+  font-size:12px;
+  margin-top:12px;
+}
+footer{
+  text-align:center;
+  color:#8290a6;
+  padding:22px;
+  font-size:11px;
+}
+@media(max-width:480px){
+  .stage{height:310px}
+}
 </style>
 </head>
-<body>
 
+<body>
 <header>
-<h1>🐼 BAO BAO STUDIO</h1>
-<p>Animation & Content Creator</p>
+  <h2>🐼 BAO BAO STUDIO V2.0</h2>
+  <p>3D Animation & Content Creator</p>
 </header>
 
 <div class="container">
 
-<div class="stage">
-<div class="sun">☀️</div>
-<div class="ground"></div>
-<div class="character" id="bao">🐼</div>
-</div>
+  <div class="stage">
+    <div class="stage-label">3D CHARACTER STAGE</div>
+    <canvas id="scene"></canvas>
+  </div>
 
-<div class="speech" id="speech">
-Halo teman-teman! Aku Bao Bao. Yuk belajar bersama!
-</div>
+  <div class="panel">
+    <h3>🎬 Kontrol Animasi Bao Bao</h3>
+    <div class="buttons">
+      <button class="primary" onclick="playAnimation('wave')">👋 Melambaikan Tangan</button>
+      <button class="green" onclick="playAnimation('jump')">⬆️ Melompat</button>
+      <button class="orange" onclick="playAnimation('dance')">💃 Menari</button>
+      <button onclick="playAnimation('idle')">😊 Berdiri Normal</button>
+    </div>
+    <div class="status" id="status">Bao Bao siap beraksi!</div>
+  </div>
 
-<div class="panel">
-<h3>🎬 Kontrol Animasi</h3>
-<div class="buttons">
-<button class="primary" onclick="wave()">👋 Melambaikan Tangan</button>
-<button class="secondary" onclick="jump()">⬆️ Melompat</button>
-<button class="secondary" onclick="normal()">😊 Gerakan Normal</button>
-<button class="secondary" onclick="changeFace()">😮 Ekspresi Lucu</button>
-</div>
-</div>
+  <div class="panel">
+    <h3>🗣️ Dialog dan Suara</h3>
+    <textarea id="dialog">Halo teman-teman! Aku Bao Bao. Senang sekali bisa bertemu kalian!</textarea>
+    <div class="buttons">
+      <button class="primary" onclick="speak()">🔊 Bao Bao Bicara</button>
+      <button onclick="stopSpeak()">⏹️ Berhenti</button>
+    </div>
+    <p style="font-size:11px;color:#9baac0">
+      Suara sementara menggunakan fitur suara perangkat Android.
+    </p>
+  </div>
 
-<div class="panel">
-<h3>🎤 Dialog Bao Bao</h3>
-<label>Tulis dialog yang ingin diucapkan:</label>
-<textarea id="dialog" rows="4">Halo teman-teman! Aku Bao Bao. Hari ini kita akan belajar tentang buah stroberi. Stroberi mengandung vitamin C yang baik untuk tubuh kita!</textarea>
+  <div class="panel">
+    <h3>🎞️ Pengaturan Adegan</h3>
+    <input id="sceneTitle" value="Adegan 1 - Perkenalan Bao Bao"
+      placeholder="Nama adegan">
+    <button class="green" style="width:100%"
+      onclick="saveScene()">💾 Simpan Pengaturan Adegan</button>
+    <p id="saveStatus" class="status"></p>
+  </div>
 
-<label>Kecepatan suara</label>
-<select id="speed">
-<option value="0.8">Pelan</option>
-<option value="1" selected>Normal</option>
-<option value="1.2">Cepat</option>
-</select>
-
-<div class="buttons">
-<button class="primary" onclick="speak()">🔊 Bao Bao Bicara</button>
-<button class="stop" onclick="stopSpeak()">⏹ Berhenti</button>
-</div>
-</div>
-
-<div class="panel">
-<h3>🎭 Pilih Ekspresi</h3>
-<select id="face" onchange="setFace()">
-<option value="🐼">😊 Senang</option>
-<option value="🐼">😮 Terkejut</option>
-<option value="🐼">🐼 Biasa</option>
-<option value="🐼">🥺 Sedih</option>
-</select>
-<button class="secondary" style="width:100%" onclick="saveDialog()">💾 Simpan Dialog</button>
 </div>
 
 <footer>
-BAO BAO ANIMATION STUDIO<br>
-Versi 1.0 • Dibuat dengan semangat belajar 🐼
+  BAO BAO ANIMATION STUDIO V2.0<br>
+  Independent 3D Animation Project
 </footer>
-</div>
 
-<script>
-const bao=document.getElementById("bao");
-const speechBox=document.getElementById("speech");
+<script type="importmap">
+{
+  "imports":{
+    "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
 
-function wave(){
- bao.className="character wave";
- speechBox.innerText="Hai teman-teman! 👋";
+<script type="module">
+import * as THREE from "three";
+
+const canvas=document.getElementById("scene");
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color("#a8e3ed");
+
+const camera=new THREE.PerspectiveCamera(
+  38,1,0.1,100
+);
+camera.position.set(0,2.5,7);
+camera.lookAt(0,1.5,0);
+
+const renderer=new THREE.WebGLRenderer({
+  canvas,
+  antialias:true
+});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x829aaf,2));
+
+const light=new THREE.DirectionalLight(0xffffff,2.5);
+light.position.set(-3,7,5);
+light.castShadow=true;
+scene.add(light);
+
+const floor=new THREE.Mesh(
+  new THREE.PlaneGeometry(30,30),
+  new THREE.MeshStandardMaterial({color:0x8bcf9a})
+);
+floor.rotation.x=-Math.PI/2;
+floor.position.y=-0.05;
+floor.receiveShadow=true;
+scene.add(floor);
+
+const white=new THREE.MeshStandardMaterial({color:0xffffff});
+const black=new THREE.MeshStandardMaterial({color:0x171923});
+const pink=new THREE.MeshStandardMaterial({color:0xffa6b9});
+const noseMat=new THREE.MeshStandardMaterial({color:0x171923});
+
+const bao=new THREE.Group();
+scene.add(bao);
+
+function sphere(parent,material,pos,scale){
+  const mesh=new THREE.Mesh(
+    new THREE.SphereGeometry(1,32,24),
+    material
+  );
+  mesh.position.set(...pos);
+  mesh.scale.set(...scale);
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+  parent.add(mesh);
+  return mesh;
 }
-function jump(){
- bao.className="character";
- bao.animate([
- {transform:"translateY(0)"},
- {transform:"translateY(-90px)"},
- {transform:"translateY(0)"}
- ],{duration:700});
+
+// Tubuh
+sphere(bao,white,[0,1.05,0],[0.67,0.85,0.48]);
+
+// Perut
+sphere(bao,white,[0,1.12,0.39],[0.47,0.56,0.17]);
+
+// Kepala
+sphere(bao,white,[0,2.3,0],[0.82,0.75,0.66]);
+
+// Telinga
+sphere(bao,black,[-0.62,2.85,0],[0.25,0.29,0.20]);
+sphere(bao,black,[0.62,2.85,0],[0.25,0.29,0.20]);
+
+// Mata panda
+sphere(bao,black,[-0.32,2.38,0.54],[0.24,0.31,0.12]);
+sphere(bao,black,[0.32,2.38,0.54],[0.24,0.31,0.12]);
+
+// Bola mata
+sphere(bao,white,[-0.32,2.39,0.65],[0.105,0.12,0.055]);
+sphere(bao,white,[0.32,2.39,0.65],[0.105,0.12,0.055]);
+
+// Pupil
+sphere(bao,noseMat,[-0.32,2.39,0.70],[0.052,0.07,0.025]);
+sphere(bao,noseMat,[0.32,2.39,0.70],[0.052,0.07,0.025]);
+
+// Hidung dan pipi
+sphere(bao,noseMat,[0,2.16,0.69],[0.10,0.07,0.06]);
+sphere(bao,pink,[-0.53,2.13,0.48],[0.12,0.07,0.035]);
+sphere(bao,pink,[0.53,2.13,0.48],[0.12,0.07,0.035]);
+
+// Mulut
+sphere(bao,black,[0,2.02,0.65],[0.09,0.035,0.025]);
+
+// Tangan dengan pivot
+const leftArm=new THREE.Group();
+leftArm.position.set(-0.57,1.55,0);
+bao.add(leftArm);
+sphere(leftArm,white,[-0.15,-0.23,0],[0.22,0.42,0.22]);
+
+const rightArm=new THREE.Group();
+rightArm.position.set(0.57,1.55,0);
+bao.add(rightArm);
+sphere(rightArm,white,[0.15,-0.23,0],[0.22,0.42,0.22]);
+
+// Kaki
+sphere(bao,black,[-0.34,0.32,0.05],[0.32,0.28,0.35]);
+sphere(bao,black,[0.34,0.32,0.05],[0.32,0.28,0.35]);
+
+// Bayangan
+const shadow=new THREE.Mesh(
+  new THREE.CircleGeometry(0.9,40),
+  new THREE.MeshBasicMaterial({
+    color:0x477c65,
+    transparent:true,
+    opacity:0.25
+  })
+);
+shadow.rotation.x=-Math.PI/2;
+shadow.position.y=0.005;
+scene.add(shadow);
+
+let mode="idle";
+let start=performance.now();
+
+window.playAnimation=function(animation){
+  mode=animation;
+  start=performance.now();
+  document.getElementById("status").textContent=
+    "Animasi: "+animation;
+};
+
+function resize(){
+  const w=canvas.clientWidth;
+  const h=canvas.clientHeight;
+  if(!w||!h)return;
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w,h,false);
 }
-function normal(){
- bao.className="character";
- speechBox.innerText="Halo! Aku Bao Bao. Senang bertemu kalian!";
+new ResizeObserver(resize).observe(canvas);
+resize();
+
+function animate(now){
+  requestAnimationFrame(animate);
+  const t=(now-start)/1000;
+
+  bao.rotation.y=Math.sin(now*0.0005)*0.10;
+  bao.position.y=0;
+  leftArm.rotation.z=0;
+  rightArm.rotation.z=0;
+
+  if(mode==="idle"){
+    bao.position.y=Math.sin(now*0.002)*0.035;
+  }
+  if(mode==="wave"){
+    rightArm.rotation.z=Math.sin(t*9)*0.65;
+  }
+  if(mode==="jump"){
+    bao.position.y=Math.max(0,Math.sin(t*4))*0.65;
+    if(t>1.5)mode="idle";
+  }
+  if(mode==="dance"){
+    bao.rotation.z=Math.sin(t*5)*0.16;
+    leftArm.rotation.z=Math.sin(t*6)*0.5;
+    rightArm.rotation.z=-Math.sin(t*6)*0.5;
+  }
+
+  renderer.render(scene,camera);
 }
-function changeFace(){
- speechBox.innerText="Wah! Aku terkejut sekali! 😮";
- bao.animate([
- {transform:"scale(1)"},
- {transform:"scale(1.2)"},
- {transform:"scale(1)"}
- ],{duration:500});
+requestAnimationFrame(animate);
+
+window.speak=function(){
+  const text=document.getElementById("dialog").value.trim();
+  if(!text)return;
+
+  if(!("speechSynthesis" in window)){
+    alert("Browser belum mendukung suara.");
+    return;
+  }
+
+  speechSynthesis.cancel();
+  const msg=new SpeechSynthesisUtterance(text);
+  msg.lang="id-ID";
+  msg.rate=0.95;
+  msg.pitch=1.3;
+
+  msg.onstart=()=>playAnimation("wave");
+  msg.onend=()=>playAnimation("idle");
+
+  speechSynthesis.speak(msg);
+};
+
+window.stopSpeak=function(){
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  playAnimation("idle");
+};
+
+window.saveScene=function(){
+  const data={
+    title:document.getElementById("sceneTitle").value,
+    dialog:document.getElementById("dialog").value
+  };
+  localStorage.setItem("baoV2Scene",JSON.stringify(data));
+  document.getElementById("saveStatus").textContent=
+    "Pengaturan adegan berhasil disimpan!";
+};
+
+const saved=localStorage.getItem("baoV2Scene");
+if(saved){
+  try{
+    const data=JSON.parse(saved);
+    document.getElementById("sceneTitle").value=data.title||"";
+    document.getElementById("dialog").value=data.dialog||"";
+  }catch(e){}
 }
-function setFace(){
- const face=document.getElementById("face");
- const messages={
- "🐼":"Halo teman-teman!",
- };
- speechBox.innerText="Ekspresi Bao Bao siap!";
-}
-function speak(){
- const text=document.getElementById("dialog").value;
- if(!text.trim())return;
- if(!("speechSynthesis" in window)){
- alert("Browser ini belum mendukung suara.");
- return;
- }
- speechSynthesis.cancel();
- const msg=new SpeechSynthesisUtterance(text);
- msg.lang="id-ID";
- msg.rate=parseFloat(document.getElementById("speed").value);
- msg.pitch=1.15;
- msg.onstart=()=>{wave()};
- msg.onend=()=>{normal()};
- speechSynthesis.speak(msg);
-}
-function stopSpeak(){
- speechSynthesis.cancel();
- normal();
-}
-function saveDialog(){
- localStorage.setItem("baoDialog",document.getElementById("dialog").value);
- alert("Dialog berhasil disimpan di perangkat ini!");
-}
-const saved=localStorage.getItem("baoDialog");
-if(saved)document.getElementById("dialog").value=saved;
 </script>
 </body>
 </html>
