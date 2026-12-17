@@ -395,6 +395,70 @@ sphere(rightArm,white,[0.15,-0.23,0],[0.22,0.42,0.22]);
 // Kaki
 sphere(bao,black,[-0.34,0.32,0.05],[0.32,0.28,0.35]);
 sphere(bao,black,[0.34,0.32,0.05],[0.32,0.28,0.35]);
+  
+/* ===== OUTFIT BAO BAO V2 ===== */
+
+// Material denim biru
+const denim = new THREE.MeshStandardMaterial({
+  color: 0x2375b9,
+  roughness: 0.85
+});
+
+const denimLight = new THREE.MeshStandardMaterial({
+  color: 0x65b5e8,
+  roughness: 0.8
+});
+
+const yellowButton = new THREE.MeshStandardMaterial({
+  color: 0xffd43b,
+  metalness: 0.15,
+  roughness: 0.4
+});
+
+// Celana overall
+sphere(bao, denim, [0,0.66,0.02], [0.55,0.34,0.43]);
+
+// Bagian dada overall
+sphere(bao, denim, [0,1.13,0.47], [0.40,0.40,0.12]);
+
+// Tali bahu
+const strapGeometry = new THREE.BoxGeometry(0.13,0.55,0.10);
+
+const strapLeft = new THREE.Mesh(strapGeometry, denim);
+strapLeft.position.set(-0.27,1.47,0.43);
+strapLeft.rotation.z = -0.12;
+strapLeft.castShadow = true;
+bao.add(strapLeft);
+
+const strapRight = new THREE.Mesh(strapGeometry, denim);
+strapRight.position.set(0.27,1.47,0.43);
+strapRight.rotation.z = 0.12;
+strapRight.castShadow = true;
+bao.add(strapRight);
+
+// Kancing kuning
+sphere(bao,yellowButton,[-0.27,1.30,0.555],[0.065,0.065,0.035]);
+sphere(bao,yellowButton,[0.27,1.30,0.555],[0.065,0.065,0.035]);
+
+// Saku depan
+sphere(bao,denimLight,[0,1.03,0.585],[0.17,0.14,0.025]);
+
+// Sepatu biru
+sphere(bao,denim,[-0.34,0.20,0.20],[0.34,0.19,0.40]);
+sphere(bao,denim,[0.34,0.20,0.20],[0.34,0.19,0.40]);
+
+// Sol sepatu putih
+const shoeSole = new THREE.MeshStandardMaterial({
+  color: 0xffffff,
+  roughness: 0.8
+});
+
+sphere(bao,shoeSole,[-0.34,0.09,0.22],[0.32,0.055,0.37]);
+sphere(bao,shoeSole,[0.34,0.09,0.22],[0.32,0.055,0.37]);
+
+console.log("Outfit Bao Bao V2 berhasil ditambahkan!");
+/* ===== AKHIR OUTFIT ===== */
+
 
 // Bayangan
 const shadow=new THREE.Mesh(
