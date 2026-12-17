@@ -189,6 +189,144 @@ floor.position.y=-0.05;
 floor.receiveShadow=true;
 scene.add(floor);
 
+  
+// ===== BAO BAO STUDIO BACKGROUND V2 =====
+
+const studioGreen = new THREE.MeshStandardMaterial({color:0x78ad65});
+const studioDarkGreen = new THREE.MeshStandardMaterial({color:0x164d3d});
+const studioWood = new THREE.MeshStandardMaterial({color:0xb97843});
+const studioYellow = new THREE.MeshStandardMaterial({color:0xffd52a});
+const studioBlue = new THREE.MeshStandardMaterial({color:0x268be0});
+const studioRed = new THREE.MeshStandardMaterial({color:0xf04455});
+const studioPink = new THREE.MeshStandardMaterial({color:0xff83b6});
+const studioWhite = new THREE.MeshStandardMaterial({color:0xffffff});
+
+function studioBox(w,h,d,mat,x,y,z){
+  const obj = new THREE.Mesh(
+    new THREE.BoxGeometry(w,h,d),mat
+  );
+  obj.position.set(x,y,z);
+  obj.castShadow=true;
+  obj.receiveShadow=true;
+  scene.add(obj);
+  return obj;
+}
+
+function studioBall(mat,x,y,z,sx,sy,sz){
+  const obj=new THREE.Mesh(
+    new THREE.SphereGeometry(1,24,20),mat
+  );
+  obj.position.set(x,y,z);
+  obj.scale.set(sx,sy,sz);
+  obj.castShadow=true;
+  scene.add(obj);
+  return obj;
+}
+
+// DINDING HIJAU
+studioBox(12,6,0.2,studioGreen,0,2.8,-2.7);
+
+// Garis dekorasi dinding
+for(let x=-5.5;x<=5.5;x+=0.65){
+  studioBox(0.025,5.5,0.025,studioDarkGreen,x,2.8,-2.57);
+}
+
+// LANTAI KAYU
+studioBox(12,0.04,9,
+  new THREE.MeshStandardMaterial({color:0xc78c53}),
+  0,-0.025,1
+);
+
+// KARPET KUNING
+const rug=new THREE.Mesh(
+  new THREE.CircleGeometry(1.55,64),
+  new THREE.MeshStandardMaterial({color:0xffd84b})
+);
+rug.rotation.x=-Math.PI/2;
+rug.position.set(0,0.005,0.25);
+scene.add(rug);
+
+// PAPAN TULIS
+studioBox(5.1,1.65,0.16,studioWood,0,3.05,-2.45);
+studioBox(4.85,1.43,0.08,studioDarkGreen,0,3.05,-2.34);
+
+// Tulisan papan
+function studioText(message){
+  const c=document.createElement("canvas");
+  c.width=1024;
+  c.height=256;
+  const ctx=c.getContext("2d");
+  ctx.clearRect(0,0,1024,256);
+  ctx.font="bold 115px Arial";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillStyle="#ffdc35";
+  ctx.fillText(message,512,128);
+  const tex=new THREE.CanvasTexture(c);
+  const mat=new THREE.MeshBasicMaterial({
+    map:tex,transparent:true
+  });
+  const mesh=new THREE.Mesh(
+    new THREE.PlaneGeometry(4.4,1.1),mat
+  );
+  mesh.position.set(0,3.08,-2.28);
+  scene.add(mesh);
+}
+studioText("KUIS CERIA ANAK");
+
+// RAK BUKU KIRI
+studioBox(0.85,2.4,0.65,studioWood,-3.15,1.2,-2.05);
+for(let y=0.45;y<2.4;y+=0.65){
+  studioBox(0.95,0.07,0.75,studioWood,-3.15,y,-1.65);
+}
+
+// Buku warna-warni
+const bookColors=[
+  studioRed,studioBlue,studioYellow,studioPink
+];
+for(let i=0;i<4;i++){
+  studioBox(0.13,0.45,0.28,
+    bookColors[i],-3.43+i*0.2,0.75,-1.55);
+}
+
+// RAK KANAN
+studioBox(0.75,1.9,0.6,studioWood,3.15,0.95,-2.05);
+studioBox(0.85,0.07,0.7,studioWood,3.15,0.5,-1.65);
+studioBox(0.85,0.07,0.7,studioWood,3.15,1.35,-1.65);
+
+// GLOBE
+studioBall(studioBlue,3.1,2.05,-1.4,0.4,0.4,0.4);
+studioBall(studioGreen,3.1,2.05,-1.02,0.15,0.12,0.04);
+
+// BALON
+studioBall(studioBlue,2.65,3.9,-1.7,0.35,0.44,0.32);
+studioBall(studioYellow,3.25,4.05,-1.7,0.34,0.43,0.32);
+studioBall(studioPink,3.75,3.75,-1.7,0.32,0.4,0.3);
+
+// LAMPU AWAN
+studioBall(studioWhite,-0.4,4.3,-1.8,0.65,0.25,0.3);
+studioBall(studioWhite,0.1,4.35,-1.8,0.5,0.3,0.3);
+studioBall(studioWhite,0.55,4.3,-1.8,0.5,0.24,0.3);
+
+// TANAMAN HIJAU KIRI DAN KANAN
+for(const x of [-2.6,2.55]){
+  studioBox(0.45,0.4,0.45,studioWood,x,0.2,-1.0);
+  for(let i=0;i<5;i++){
+    const leaf=studioBall(
+      studioGreen,
+      x+(i-2)*0.09,
+      0.75+Math.abs(i-2)*0.12,
+      -1.0,
+      0.07,0.38,0.07
+    );
+    leaf.rotation.z=(i-2)*0.22;
+  }
+}
+
+// SELESAI MEMBUAT STUDIO
+console.log("Bao Bao Studio Background V2 siap!");
+
+
 const white=new THREE.MeshStandardMaterial({color:0xffffff});
 const black=new THREE.MeshStandardMaterial({color:0x171923});
 const pink=new THREE.MeshStandardMaterial({color:0xffa6b9});
