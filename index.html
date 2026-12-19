@@ -327,75 +327,81 @@ for(const x of [-2.6,2.55]){
 console.log("Bao Bao Studio Background V2 siap!");
 
 
-// ===== MATERIAL BULU PLUSH BAO BAO =====
-// Tekstur dibuat dari serat pendek yang rapat, bukan geometri kerucut.
-function makeFurTexture(baseColor, fiberColor) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 1024;
-  const ctx = canvas.getContext("2d");
+// ===== BULU PLUSH NYATA: SERAT PENDEK DAN RAPAT =====
+// Serat berupa helai mikro sangat pendek, bukan duri panjang/kerucut besar.
+const white=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95});
+const black=new THREE.MeshStandardMaterial({color:0x171923,roughness:0.95});
+const pink=new THREE.MeshStandardMaterial({color:0xffa6b9,roughness:0.9});
+const noseMat=new THREE.MeshStandardMaterial({color:0x171923,roughness:0.8});
 
-  ctx.fillStyle = baseColor;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+const whiteFur=new THREE.MeshStandardMaterial({
+  color:0xfafaf7, roughness:1, metalness:0
+});
+const blackFur=new THREE.MeshStandardMaterial({
+  color:0x202127, roughness:1, metalness:0
+});
 
-  // Serat mikro halus dengan arah dan panjang yang sedikit bervariasi.
-  for (let i = 0; i < 26000; i++) {
-    const x = Math.random() * canvas.width;
-    const y = Math.random() * canvas.height;
-    const length = 1.2 + Math.random() * 3.0;
-    const angle = Math.random() * Math.PI;
-    const alpha = 0.035 + Math.random() * 0.075;
+// Satu geometri serat dipakai bersama agar tetap ringan di Android.
+const furFiberGeometry=new THREE.CylinderGeometry(
+  0.00055, 0.00135, 0.018, 4, 1, false
+);
+const furFiberWhiteMaterial=new THREE.MeshStandardMaterial({
+  color:0xffffff, roughness:1, metalness:0
+});
+const furFiberBlackMaterial=new THREE.MeshStandardMaterial({
+  color:0xffffff, roughness:1, metalness:0
+});
 
-    ctx.strokeStyle = fiberColor.replace("ALPHA", alpha.toFixed(3));
-    ctx.lineWidth = 0.6 + Math.random() * 0.65;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(
-      x + Math.cos(angle) * length * 0.5 + 0.5,
-      y + Math.sin(angle) * length * 0.5,
-      x + Math.cos(angle) * length,
-      y + Math.sin(angle) * length
-    );
-    ctx.stroke();
+function addPlushFibers(surface, isBlack){
+  const sx=surface.scale.x, sy=surface.scale.y, sz=surface.scale.z;
+  const areaFactor=(sx*sy+sy*sz+sx*sz)/3;
+  const count=Math.max(420,Math.round(3900*areaFactor));
+  const fibers=new THREE.InstancedMesh(
+    furFiberGeometry,
+    isBlack?furFiberBlackMaterial:furFiberWhiteMaterial,
+    count
+  );
+  fibers.frustumCulled=false;
+  fibers.castShadow=false;
+  fibers.receiveShadow=false;
+  const up=new THREE.Vector3(0,1,0);
+  const normal=new THREE.Vector3();
+  const position=new THREE.Vector3();
+  const quaternion=new THREE.Quaternion();
+  const tilt=new THREE.Quaternion();
+  const scale=new THREE.Vector3();
+  const matrix=new THREE.Matrix4();
+  const axis=new THREE.Vector3();
+  const goldenAngle=Math.PI*(3-Math.sqrt(5));
+
+  for(let i=0;i<count;i++){
+    const y=1-2*(i+0.5)/count;
+    const radius=Math.sqrt(Math.max(0,1-y*y));
+    const angle=i*goldenAngle;
+    normal.set(radius*Math.cos(angle),y,radius*Math.sin(angle)).normalize();
+
+    // Serat tumbuh mengikuti arah permukaan, dengan kemiringan kecil dan acak.
+    quaternion.setFromUnitVectors(up,normal);
+    axis.set(Math.sin(angle*1.7),Math.cos(angle*1.3),Math.sin(angle*0.7)).normalize();
+    tilt.setFromAxisAngle(axis,((i%17)/16-0.5)*0.34);
+    quaternion.multiply(tilt);
+
+    const fiberLength=0.72+((i*37)%101)/100*0.52;
+    const fiberWidth=0.82+((i*19)%31)/100;
+    position.copy(normal).multiplyScalar(1.007+fiberLength*0.004);
+    scale.set(fiberWidth,fiberLength, fiberWidth);
+    matrix.compose(position,quaternion,scale);
+    fibers.setMatrixAt(i,matrix);
+
+    const shade= isBlack
+      ? 0.62+((i*13)%37)/100
+      : 0.84+((i*11)%17)/100;
+    fibers.setColorAt(i,new THREE.Color(shade,shade,shade));
   }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
-  return texture;
+  fibers.instanceMatrix.needsUpdate=true;
+  if(fibers.instanceColor) fibers.instanceColor.needsUpdate=true;
+  surface.add(fibers);
 }
-
-const white=new THREE.MeshStandardMaterial({color:0xffffff});
-const black=new THREE.MeshStandardMaterial({color:0x171923});
-const pink=new THREE.MeshStandardMaterial({color:0xffa6b9});
-const noseMat=new THREE.MeshStandardMaterial({color:0x171923});
-
-const whiteFurTexture = makeFurTexture(
-  "#f8f8f5",
-  "rgba(155,155,150,ALPHA)"
-);
-const blackFurTexture = makeFurTexture(
-  "#202127",
-  "rgba(115,116,125,ALPHA)"
-);
-
-const whiteFur = new THREE.MeshStandardMaterial({
-  color: 0xffffff,
-  map: whiteFurTexture,
-  bumpMap: whiteFurTexture,
-  bumpScale: 0.018,
-  roughness: 1
-});
-
-const blackFur = new THREE.MeshStandardMaterial({
-  color: 0xffffff,
-  map: blackFurTexture,
-  bumpMap: blackFurTexture,
-  bumpScale: 0.012,
-  roughness: 1
-});
 
 const bao=new THREE.Group();
 scene.add(bao);
@@ -410,6 +416,11 @@ function sphere(parent,material,pos,scale){
   mesh.castShadow=true;
   mesh.receiveShadow=true;
   parent.add(mesh);
+
+  // Semua bagian berbulu: kepala, badan, perut, telinga, patch mata,
+  // kedua lengan sampai telapak, serta kaki panda.
+  if(material===whiteFur) addPlushFibers(mesh,false);
+  if(material===blackFur) addPlushFibers(mesh,true);
   return mesh;
 }
 
