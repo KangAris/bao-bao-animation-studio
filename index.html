@@ -352,56 +352,81 @@ const furFiberBlackMaterial=new THREE.MeshStandardMaterial({
   color:0xffffff, roughness:1, metalness:0
 });
 
+
 function addPlushFibers(surface, isBlack){
-  const sx=surface.scale.x, sy=surface.scale.y, sz=surface.scale.z;
+  const sx=surface.scale.x;
+  const sy=surface.scale.y;
+  const sz=surface.scale.z;
+
   const areaFactor=(sx*sy+sy*sz+sx*sz)/3;
-  const count=Math.max(420,Math.round(10500*areaFactor));
+  const count=Math.max(1800,Math.round(18000*areaFactor));
+
   const fibers=new THREE.InstancedMesh(
     furFiberGeometry,
     isBlack?furFiberBlackMaterial:furFiberWhiteMaterial,
     count
   );
+
   fibers.frustumCulled=false;
   fibers.castShadow=false;
   fibers.receiveShadow=false;
+
   const up=new THREE.Vector3(0,1,0);
   const normal=new THREE.Vector3();
+  const surfaceNormal=new THREE.Vector3();
   const position=new THREE.Vector3();
   const quaternion=new THREE.Quaternion();
-  const tilt=new THREE.Quaternion();
   const scale=new THREE.Vector3();
   const matrix=new THREE.Matrix4();
-  const axis=new THREE.Vector3();
   const goldenAngle=Math.PI*(3-Math.sqrt(5));
 
   for(let i=0;i<count;i++){
     const y=1-2*(i+0.5)/count;
-    const radius=Math.sqrt(Math.max(0,1-y*y));
+    const radius=Math.sqrt(1-y*y);
     const angle=i*goldenAngle;
-    normal.set(radius*Math.cos(angle),y,radius*Math.sin(angle)).normalize();
 
-    // Serat tumbuh mengikuti arah permukaan, dengan kemiringan kecil dan acak.
-    quaternion.setFromUnitVectors(up,normal);
-    axis.set(Math.sin(angle*1.7),Math.cos(angle*1.3),Math.sin(angle*0.7)).normalize();
-    tilt.setFromAxisAngle(axis,((i%17)/16-0.5)*0.34);
-    quaternion.multiply(tilt);
+    normal.set(
+      radius*Math.cos(angle),
+      y,
+      radius*Math.sin(angle)
+    ).normalize();
 
-    const fiberLength=0.72+((i*37)%101)/100*0.52;
-    const fiberWidth=0.82+((i*19)%31)/100;
-    position.copy(normal).multiplyScalar(1.0+0.0225*fiberLength);
-    scale.set(fiberWidth,fiberLength, fiberWidth);
+    surfaceNormal.set(
+      normal.x/sx,
+      normal.y/sy,
+      normal.z/sz
+    ).normalize();
+
+    quaternion.setFromUnitVectors(up,surfaceNormal);
+
+    position.copy(normal).multiplyScalar(1.006);
+
+    const length=0.75+((i*37)%100)/100*0.45;
+    const width=0.8+((i*19)%30)/100;
+
+    scale.set(width,length,width);
+
     matrix.compose(position,quaternion,scale);
     fibers.setMatrixAt(i,matrix);
 
-    const shade= isBlack
-      ? 0.62+((i*13)%37)/100
-      : 0.84+((i*11)%17)/100;
-    fibers.setColorAt(i,new THREE.Color(shade,shade,shade));
+    const shade=isBlack
+      ? 0.72+((i*13)%25)/100
+      : 0.88+((i*11)%12)/100;
+
+    fibers.setColorAt(
+      i,
+      new THREE.Color(shade,shade,shade)
+    );
   }
+
   fibers.instanceMatrix.needsUpdate=true;
-  if(fibers.instanceColor) fibers.instanceColor.needsUpdate=true;
+  if(fibers.instanceColor){
+    fibers.instanceColor.needsUpdate=true;
+  }
+
   surface.add(fibers);
 }
+
 
 const bao=new THREE.Group();
 scene.add(bao);
