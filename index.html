@@ -355,13 +355,12 @@ function sphere(parent,material,pos,scale){
 function furSphere(parent, material, pos, scale, count = 700) {
 
   const geometry = new THREE.ConeGeometry(
-    0.004,
-    0.035,
-    4
-  );
+  0.009,
+  0.055,
+  5
+);
 
-  // Ujung bulu dibuat mengarah keluar
-  geometry.translate(0, 0.0175, 0);
+geometry.translate(0, 0.0275, 0);
 
   const furMaterial = new THREE.MeshStandardMaterial({
     color: material.color,
@@ -433,7 +432,7 @@ furSphere(
   white,
   [0,2.3,0],
   [0.82,0.75,0.66],
-  1800
+  3000
 );
 
 // Telinga
