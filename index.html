@@ -347,6 +347,77 @@ function sphere(parent,material,pos,scale){
   parent.add(mesh);
   return mesh;
 }
+  
+// =====================================
+// SISTEM BULU BAO BAO V2.0
+// =====================================
+
+function furSphere(parent, material, pos, scale, count = 700) {
+
+  const geometry = new THREE.ConeGeometry(
+    0.004,
+    0.035,
+    4
+  );
+
+  // Ujung bulu dibuat mengarah keluar
+  geometry.translate(0, 0.0175, 0);
+
+  const furMaterial = new THREE.MeshStandardMaterial({
+    color: material.color,
+    roughness: 1
+  });
+
+  const fur = new THREE.InstancedMesh(
+    geometry,
+    furMaterial,
+    count
+  );
+
+  const dummy = new THREE.Object3D();
+  const up = new THREE.Vector3(0, 1, 0);
+
+  for (let i = 0; i < count; i++) {
+
+    // Titik acak pada permukaan bola
+    const y = Math.random() * 2 - 1;
+    const angle = Math.random() * Math.PI * 2;
+    const radius = Math.sqrt(1 - y * y);
+
+    const x = radius * Math.cos(angle);
+    const z = radius * Math.sin(angle);
+
+    const normal = new THREE.Vector3(
+      x / (scale[0] * scale[0]),
+      y / (scale[1] * scale[1]),
+      z / (scale[2] * scale[2])
+    ).normalize();
+
+    dummy.position.set(
+      pos[0] + x * scale[0],
+      pos[1] + y * scale[1],
+      pos[2] + z * scale[2]
+    );
+
+    dummy.position.addScaledVector(normal, 0.002);
+
+    dummy.quaternion.setFromUnitVectors(up, normal);
+
+    const size = 0.75 + Math.random() * 0.5;
+    dummy.scale.set(size, size, size);
+
+    dummy.updateMatrix();
+    fur.setMatrixAt(i, dummy.matrix);
+  }
+
+  fur.instanceMatrix.needsUpdate = true;
+  fur.castShadow = true;
+
+  parent.add(fur);
+
+  return fur;
+}
+
 
 // Tubuh
 sphere(bao,white,[0,1.05,0],[0.67,0.85,0.48]);
