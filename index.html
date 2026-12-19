@@ -332,6 +332,42 @@ const black=new THREE.MeshStandardMaterial({color:0x171923});
 const pink=new THREE.MeshStandardMaterial({color:0xffa6b9});
 const noseMat=new THREE.MeshStandardMaterial({color:0x171923});
 
+ // TEKSTUR BULU HALUS BAO BAO
+const furCanvas = document.createElement("canvas");
+furCanvas.width = 1024;
+furCanvas.height = 1024;
+
+const furCtx = furCanvas.getContext("2d");
+furCtx.fillStyle = "#ffffff";
+furCtx.fillRect(0, 0, 1024, 1024);
+
+// Serat halus yang sangat tipis
+for (let i = 0; i < 35000; i++) {
+  const x = Math.random() * 1024;
+  const y = Math.random() * 1024;
+
+  furCtx.strokeStyle = "rgba(190,190,190,0.13)";
+  furCtx.lineWidth = 1;
+  furCtx.beginPath();
+  furCtx.moveTo(x, y);
+  furCtx.lineTo(
+    x + (Math.random() - 0.5) * 2,
+    y + 2 + Math.random() * 2
+  );
+  furCtx.stroke();
+}
+
+const furTexture = new THREE.CanvasTexture(furCanvas);
+furTexture.colorSpace = THREE.SRGBColorSpace;
+furTexture.wrapS = THREE.RepeatWrapping;
+furTexture.wrapT = THREE.RepeatWrapping;
+
+const furWhite = new THREE.MeshStandardMaterial({
+  color: 0xffffff,
+  map: furTexture,
+  roughness: 1
+});
+
 const bao=new THREE.Group();
 scene.add(bao);
 
@@ -425,7 +461,7 @@ sphere(bao,white,[0,1.05,0],[0.67,0.85,0.48]);
 sphere(bao,white,[0,1.12,0.39],[0.47,0.56,0.17]);
 
 // Kepala
-sphere(bao,white,[0,2.3,0],[0.82,0.75,0.66]);
+sphere(bao,furWhite,[0,2.3,0],[0.82,0.75,0.66]);
   // Bulu halus kepala Bao Bao
 
 // Telinga
