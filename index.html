@@ -525,11 +525,13 @@ new ResizeObserver(resize).observe(canvas);
 resize();
 
 
+
 function animate(now){
   requestAnimationFrame(animate);
   const t=(now-start)/1000;
 
   bao.rotation.y=Math.sin(now*0.0005)*0.10;
+  bao.rotation.z=0;
   bao.position.y=0;
 
   leftArm.rotation.z=0;
@@ -543,13 +545,16 @@ function animate(now){
 
   if(mode==="wave"){
     rightArm.rotation.z=Math.sin(t*9)*0.65;
-    rightElbow.rotation.z=-0.55;
+    rightElbow.rotation.z=-1.0+Math.sin(t*9)*0.20;
   }
 
   if(mode==="jump"){
     bao.position.y=Math.max(0,Math.sin(t*4))*0.65;
     leftArm.rotation.z=0.25;
     rightArm.rotation.z=-0.25;
+    leftElbow.rotation.z=0.3;
+    rightElbow.rotation.z=-0.3;
+
     if(t>1.5)mode="idle";
   }
 
