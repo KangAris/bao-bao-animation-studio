@@ -524,34 +524,47 @@ function resize(){
 new ResizeObserver(resize).observe(canvas);
 resize();
 
+
 function animate(now){
   requestAnimationFrame(animate);
   const t=(now-start)/1000;
 
   bao.rotation.y=Math.sin(now*0.0005)*0.10;
   bao.position.y=0;
+
   leftArm.rotation.z=0;
   rightArm.rotation.z=0;
+  leftElbow.rotation.z=0;
+  rightElbow.rotation.z=0;
 
   if(mode==="idle"){
     bao.position.y=Math.sin(now*0.002)*0.035;
   }
+
   if(mode==="wave"){
     rightArm.rotation.z=Math.sin(t*9)*0.65;
+    rightElbow.rotation.z=-0.55;
   }
+
   if(mode==="jump"){
     bao.position.y=Math.max(0,Math.sin(t*4))*0.65;
+    leftArm.rotation.z=0.25;
+    rightArm.rotation.z=-0.25;
     if(t>1.5)mode="idle";
   }
+
   if(mode==="dance"){
     bao.rotation.z=Math.sin(t*5)*0.16;
     leftArm.rotation.z=Math.sin(t*6)*0.5;
     rightArm.rotation.z=-Math.sin(t*6)*0.5;
+    leftElbow.rotation.z=0.45;
+    rightElbow.rotation.z=-0.45;
   }
 
   renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
+
 
 window.speak=function(){
   const text=document.getElementById("dialog").value.trim();
